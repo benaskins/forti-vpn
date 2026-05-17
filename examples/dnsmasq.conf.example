@@ -1,0 +1,12 @@
+# Optional: copy to ~/.config/forti-vpn/dnsmasq.conf to enable split-DNS.
+#
+# up.sh installs this verbatim to /opt/homebrew/etc/dnsmasq.d/forti-vpn.conf
+# and HUPs dnsmasq; down.sh removes it. Assumes you're already running
+# dnsmasq locally as your system resolver.
+#
+# Forward queries for the listed zones to corporate DNS via the tunnel.
+# Include both the public AD domain and any AD-internal .local zone if you
+# need Kerberos discovery to work (KDCs, DCs, internal-only hostnames).
+
+server=/example.com/10.0.0.1
+server=/example.local/10.0.0.1

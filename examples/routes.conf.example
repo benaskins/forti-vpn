@@ -1,0 +1,11 @@
+# Routes pushed through the SSL-VPN tunnel (ppp interface).
+# One CIDR or host per line. Lines starting with '#' are ignored.
+#
+# Edit by hand, or use:
+#   forti-vpn/add-domain.sh <hostname>
+# which resolves via the corp DNS in your config and appends /32s.
+
+# Example: corporate /16
+# 10.0.0.0/16
+
+# Discovered hosts:

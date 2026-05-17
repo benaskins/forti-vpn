@@ -1,0 +1,15 @@
+# Copy to ~/.config/forti-vpn/config and edit. This file is sourced as a
+# shell script by up.sh, down.sh, add-domain.sh, and the SwiftBar plugin.
+
+# Required: DNS server reachable through the tunnel (used by add-domain.sh
+# to resolve internal hostnames).
+CORP_DNS="10.0.0.1"
+
+# Optional: domain to install an /etc/resolver/<domain> file for. Use this
+# for AD-internal .local zones — macOS routes .local to mDNS by default,
+# which breaks Kerberos discovery against an AD .local zone. Leave empty
+# to skip /etc/resolver installation.
+RESOLVER_DOMAIN=""
+
+# Optional: display name shown in the SwiftBar menubar plugin.
+DISPLAY_NAME="VPN"

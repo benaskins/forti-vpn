@@ -1,0 +1,7 @@
+# Optional: copy to ~/.config/forti-vpn/resolver.conf if you set
+# RESOLVER_DOMAIN in config. up.sh installs this to /etc/resolver/<RESOLVER_DOMAIN>
+# so macOS consults dnsmasq (rather than mDNS) for that subdomain.
+#
+# In practice this file just points at the local dnsmasq.
+
+nameserver 127.0.0.1

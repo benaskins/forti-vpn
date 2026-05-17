@@ -1,0 +1,28 @@
+# Optional: copy to ~/.config/forti-vpn/krb5.conf if you need Kerberos
+# authentication to AD-backed corporate services (e.g. SPNEGO/GSSAPI in
+# Safari against an internal SharePoint).
+#
+# up.sh installs this verbatim to /etc/krb5.conf (with a cmp check to
+# avoid no-op writes). WARNING: this clobbers any existing krb5.conf —
+# if you use Kerberos for unrelated realms, merge those entries here.
+
+[libdefaults]
+    default_realm = EXAMPLE.LOCAL
+    dns_lookup_kdc = true
+    dns_lookup_realm = false
+    forwardable = true
+    rdns = false
+
+[realms]
+    EXAMPLE.LOCAL = {
+        kdc = dc1.example.local:88
+        kdc = dc2.example.local:88
+        admin_server = dc1.example.local
+        default_domain = example.local
+    }
+
+[domain_realm]
+    .example.com   = EXAMPLE.LOCAL
+    example.com    = EXAMPLE.LOCAL
+    .example.local = EXAMPLE.LOCAL
+    example.local  = EXAMPLE.LOCAL
