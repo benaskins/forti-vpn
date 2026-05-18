@@ -5,11 +5,26 @@
 # to resolve internal hostnames).
 CORP_DNS="10.0.0.1"
 
-# Optional: domain to install an /etc/resolver/<domain> file for. Use this
-# for AD-internal .local zones — macOS routes .local to mDNS by default,
-# which breaks Kerberos discovery against an AD .local zone. Leave empty
-# to skip /etc/resolver installation.
-RESOLVER_DOMAIN=""
+# Optional: space-separated list of zones to install /etc/resolver/<zone>
+# files for. Each one forces macOS to resolve that zone via dnsmasq (and
+# therefore corporate DNS over the tunnel) instead of public DNS. Needed
+# for any zone whose internal IPs differ from its public IPs — including
+# AD-internal .local zones, which macOS would otherwise route to mDNS.
+# Example: "corp.example.com corp.example.com.local"
+RESOLVER_DOMAINS=""
 
 # Optional: display name shown in the SwiftBar menubar plugin.
 DISPLAY_NAME="VPN"
+
+# Optional: Kerberos principal for browser SSO (SPNEGO/Negotiate) against
+# internal web apps. If set, up.sh runs `kinit` after the tunnel is up so
+# Safari/Chrome can authenticate without prompting for basic auth. Skipped
+# if a valid TGT is already cached. Leave empty to skip kinit entirely.
+KRB_PRINCIPAL=""
+
+# Optional: comma-separated domain patterns to allow Negotiate (SPNEGO/
+# Kerberos) auth in Chrome. Required for Chrome SSO — Safari uses the
+# system Kerberos config automatically and doesn't need this. Applied by
+# setup.sh as a per-user Chrome defaults policy (persists across sessions).
+# Example: "*.grays.com.au,*.grays.com.au.local"
+CHROME_AUTH_DOMAINS=""

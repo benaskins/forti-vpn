@@ -65,6 +65,12 @@ LAN, DNS, or default route.
    Edit each to match your environment (VPN host, internal DNS server, AD
    realm, CIDRs, etc.). See the comments inside each `.example` file.
 
+5. Run one-time setup (configures Chrome SPNEGO auth allowlist if you set
+   `CHROME_AUTH_DOMAINS` in your config — Safari needs no setup):
+   ```
+   ./setup.sh
+   ```
+
 ## Daily use
 
 ```
@@ -76,6 +82,10 @@ When the tunnel is up:
 - Only the IPs/CIDRs listed in `routes.conf` go through the tunnel
 - If you configured dnsmasq split-DNS, the listed zones resolve via corporate DNS
 - Everything else uses your normal default route and DNS
+- If `KRB_PRINCIPAL` is set in your config, `up.sh` runs `kinit` after the
+  tunnel is up so Safari/Chrome can do SPNEGO/Negotiate against internal
+  web apps without prompting for basic auth (skipped if a valid TGT is
+  already cached)
 
 ## Discovering new hosts
 

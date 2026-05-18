@@ -17,8 +17,8 @@ DNSMASQ_DST="/opt/homebrew/etc/dnsmasq.d/forti-vpn.conf"
 if [ -f "$DNSMASQ_DST" ]; then
     rm -f "$DNSMASQ_DST"
     echo "==> Removed $DNSMASQ_DST"
-    DNSMASQ_PID=$(pgrep -f "dnsmasq.*--keep-in-foreground" | head -1 || true)
-    [ -n "$DNSMASQ_PID" ] && kill -HUP "$DNSMASQ_PID" && echo "    dnsmasq reloaded"
+    DNSMASQ_PID=$(pgrep -P 1 -f dnsmasq | head -1 || true)
+    [ -n "$DNSMASQ_PID" ] && kill -TERM "$DNSMASQ_PID" && echo "    dnsmasq restarted (launchd will relaunch)"
 fi
 
 if [ -f "$PID_FILE" ]; then

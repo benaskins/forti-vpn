@@ -13,7 +13,7 @@
 # Optional config (installed if present):
 #   ~/.config/forti-vpn/dnsmasq.conf  — split-DNS forwarder snippet
 #   ~/.config/forti-vpn/krb5.conf     — Kerberos realm config (clobbers /etc/krb5.conf!)
-#   ~/.config/forti-vpn/resolver.conf — written to /etc/resolver/$RESOLVER_DOMAIN
+#   ~/.config/forti-vpn/resolver.conf — written to /etc/resolver/<zone> for each $RESOLVER_DOMAINS entry
 
 set -euo pipefail
 
@@ -165,28 +165,44 @@ echo "    $ADDED added, $SKIPPED skipped"
 if [ -f "$DNSMASQ_SRC" ]; then
     echo "==> Installing dnsmasq forwarder -> $DNSMASQ_DST"
     cp "$DNSMASQ_SRC" "$DNSMASQ_DST"
-    DNSMASQ_PID=$(pgrep -f "dnsmasq.*--keep-in-foreground" | head -1 || true)
+    # SIGHUP only flushes cache — it does NOT re-read config files. We need
+    # a full restart to pick up the new conf-dir snippet. Find the launchd-
+    # supervised dnsmasq (PPID=1) and SIGTERM it; KeepAlive=true relaunches.
+    DNSMASQ_PID=$(pgrep -P 1 -f dnsmasq | head -1 || true)
     if [ -n "$DNSMASQ_PID" ]; then
-        kill -HUP "$DNSMASQ_PID"
-        echo "    dnsmasq reloaded (PID $DNSMASQ_PID)"
+        kill -TERM "$DNSMASQ_PID"
+        echo "    dnsmasq restarted (was PID $DNSMASQ_PID, launchd will relaunch)"
     else
-        echo "    WARNING: dnsmasq not running; split-DNS won't take effect"
+        echo "    WARNING: no launchd-managed dnsmasq found; split-DNS won't take effect"
     fi
 fi
 
-if [ -f "$RESOLVER_SRC" ] && [ -n "${RESOLVER_DOMAIN:-}" ]; then
-    RESOLVER_DST="/etc/resolver/$RESOLVER_DOMAIN"
-    if [ ! -f "$RESOLVER_DST" ] || ! cmp -s "$RESOLVER_SRC" "$RESOLVER_DST"; then
-        echo "==> Installing $RESOLVER_DST"
-        mkdir -p /etc/resolver
-        cp "$RESOLVER_SRC" "$RESOLVER_DST"
-    fi
+if [ -f "$RESOLVER_SRC" ] && [ -n "${RESOLVER_DOMAINS:-}" ]; then
+    mkdir -p /etc/resolver
+    for ZONE in $RESOLVER_DOMAINS; do
+        RESOLVER_DST="/etc/resolver/$ZONE"
+        if [ ! -f "$RESOLVER_DST" ] || ! cmp -s "$RESOLVER_SRC" "$RESOLVER_DST"; then
+            echo "==> Installing $RESOLVER_DST"
+            cp "$RESOLVER_SRC" "$RESOLVER_DST"
+        fi
+    done
 fi
 
 if [ -f "$KRB5_SRC" ]; then
     if [ ! -f "$KRB5_DST" ] || ! cmp -s "$KRB5_SRC" "$KRB5_DST"; then
         echo "==> Installing $KRB5_DST"
         cp "$KRB5_SRC" "$KRB5_DST"
+    fi
+fi
+
+if [ -n "${KRB_PRINCIPAL:-}" ]; then
+    if sudo -u "$ACTUAL_USER" klist -s 2>/dev/null; then
+        echo "==> Kerberos TGT already cached, skipping kinit"
+    else
+        echo "==> Acquiring Kerberos TGT for $KRB_PRINCIPAL"
+        if ! sudo -u "$ACTUAL_USER" -H kinit "$KRB_PRINCIPAL"; then
+            echo "    WARNING: kinit failed — browser SSO will fall back to basic auth" >&2
+        fi
     fi
 fi
 
